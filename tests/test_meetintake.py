@@ -329,10 +329,13 @@ async def test_being_taken_off_the_guest_list_drops_the_planned_join(kit):
     assert kit.planned() == []
 
 
-async def test_a_replayed_version_without_us_does_not_drop_the_plan(kit):
+async def test_only_an_older_version_without_us_is_ignored_as_stale(kit):
     plus = "meetings+quill@switchboard.example"
     assert (await kit.take(message(ics(attendees=(ALEX, plus), sequence=2), to=plus))).result == "scheduled"
-    for old in (1, 2):  # an older or equal version that does not list us: possibly a replay
-        outcome = await kit.take(message(ics(attendees=(ALEX,), sequence=old), to=plus))
-        assert (outcome.result, outcome.reason) == ("ignored", "not-invited")
+    outcome = await kit.take(message(ics(attendees=(ALEX,), sequence=1), to=plus))  # older: a stale copy
+    assert (outcome.result, outcome.reason) == ("ignored", "not-invited")
     assert len(kit.planned()) == 1
+    # As new as the plan: calendars drop a guest without raising the sequence, so this takes us off.
+    outcome = await kit.take(message(ics(attendees=(ALEX,), sequence=2), to=plus))
+    assert (outcome.result, outcome.reason) == ("cancelled", "uninvited")
+    assert kit.planned() == []

@@ -216,10 +216,11 @@ class InviteIntake:
             # Our mailbox is not among the event's guests. Either a genuine invitation to some
             # other event was sent on to us (a replay), or we were taken off the guest list: plan
             # nothing, and drop any plan this organizer's earlier invitation made (fail closed).
-            # Only a strictly newer version of the event counts as being taken off: an old or
-            # equal one may be a replayed copy and must not undo a plan.
+            # Calendars often remove a guest without raising SEQUENCE, so a version as new as the
+            # plan counts as being taken off: an agent in a meeting it was removed from is worse
+            # than a missed join. Only a strictly older version is a stale copy and is ignored.
             newest = max((p.sequence for p in self._scheduler.planned() if p.uid == event.uid), default=None)
-            if newest is None or event.sequence <= newest:
+            if newest is None or event.sequence < newest:
                 return Outcome("ignored", "not-invited", organizer, start=start)
             result = self._scheduler.cancel(event.uid, event.sequence, organizer, occurrence)
             return Outcome("cancelled" if result == "cancelled" else "ignored",
