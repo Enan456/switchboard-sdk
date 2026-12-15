@@ -1,0 +1,48 @@
+[project]
+name = "switchboard-sdk"
+version = "0.1.0"
+description = "A telephone switchboard for AI agents: Twilio front door, caller verification, ElevenLabs voice hand-off, and an agent bridge"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "Switchboard SDK authors" }]
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# To run the app. The library parts need no server.
+server = ["uvicorn>=0.30"]
+# These need nothing beyond the core dependencies; they exist so installs can name what they use.
+meetings = []
+openbao = []
+
+[project.scripts]
+switchboard-elevenlabs-sync = "switchboard_sdk.voice.sync:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6", "uvicorn>=0.30"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/switchboard_sdk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+# Pinned so a newer ruff with wider defaults does not change what CI checks.
+select = ["E4", "E7", "E9", "F", "W6"]

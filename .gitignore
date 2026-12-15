@@ -1,0 +1,19 @@
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# live data: a real directory holds phone numbers and PIN hashes; the agent map holds workspace ids
+/config/
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+# runtime data (meeting transcripts and notes)
+switchboard-data/

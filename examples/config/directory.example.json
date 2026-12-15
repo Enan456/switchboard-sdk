@@ -1,0 +1,48 @@
+{
+  "agents": [
+    {
+      "name": "operator",
+      "extension": "0",
+      "voice_id": "voice-operator-example",
+      "persona": "Calm switchboard operator who greets callers and connects them.",
+      "chat_username": "operator-bot",
+      "known_tier_allowed": true,
+      "capabilities": "Greets callers, lists extensions, transfers calls.",
+      "aliases": ["switchboard", "front desk"]
+    },
+    {
+      "name": "atlas",
+      "extension": "101",
+      "voice_id": "voice-atlas-example",
+      "persona": "Friendly general assistant.",
+      "chat_username": "atlas-bot",
+      "known_tier_allowed": true,
+      "capabilities": "Answers general questions and takes messages.",
+      "aliases": ["helper"]
+    },
+    {
+      "name": "quill",
+      "extension": "102",
+      "voice_id": "voice-quill-example",
+      "persona": "Terse infrastructure assistant.",
+      "chat_username": "quill-bot",
+      "known_tier_allowed": false,
+      "capabilities": "Reports on and operates example infrastructure.",
+      "aliases": ["ops"]
+    }
+  ],
+  "people": [
+    {
+      "username": "alex.example",
+      "display_name": "Alex Example",
+      "phone": "+15550100001",
+      "tier": "admin"
+    },
+    {
+      "username": "sam.sample",
+      "display_name": "Sam Sample",
+      "phone": "+15550100002",
+      "tier": "known"
+    }
+  ]
+}

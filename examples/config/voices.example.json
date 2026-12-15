@@ -1,0 +1,5 @@
+{
+  "operator": {"voice_id": "REPLACE_WITH_A_VOICE_ID_FROM_YOUR_WORKSPACE_1", "voice_name": "Operator voice"},
+  "atlas": {"voice_id": "REPLACE_WITH_A_VOICE_ID_FROM_YOUR_WORKSPACE_2", "voice_name": "Atlas voice"},
+  "quill": {"voice_id": "REPLACE_WITH_A_VOICE_ID_FROM_YOUR_WORKSPACE_3", "voice_name": "Quill voice"}
+}
