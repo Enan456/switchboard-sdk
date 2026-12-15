@@ -319,3 +319,11 @@ async def test_the_outcome_hook_sees_every_outcome(kit):
     await kit.take(message(ics()))
     await kit.take(b"")
     assert [o.result for o in kit.outcomes] == ["scheduled", "ignored"]
+
+
+async def test_being_taken_off_the_guest_list_drops_the_planned_join(kit):
+    plus = "meetings+quill@switchboard.example"
+    assert (await kit.take(message(ics(attendees=(ALEX, plus)), to=plus))).result == "scheduled"
+    outcome = await kit.take(message(ics(attendees=(ALEX,), sequence=1), to=plus))
+    assert (outcome.result, outcome.reason) == ("cancelled", "uninvited")
+    assert kit.planned() == []

@@ -208,14 +208,17 @@ class InviteIntake:
             return Outcome("dropped", "not-permitted")  # verified, but a stranger: named nowhere
         start = event.start.timestamp()
         occurrence = event.recurrence_id.timestamp() if event.recurrence_id is not None else None
-        if not self._invited(event):
-            # A genuine, signed invitation to some other event, sent on to us (a replay): our
-            # mailbox is not among its guests, so nobody asked for an agent there.
-            return Outcome("ignored", "not-invited", organizer, start=event.start.timestamp())
         if invite.method == "CANCEL" or event.cancelled:
             result = self._scheduler.cancel(event.uid, event.sequence, organizer, occurrence)
             return Outcome("cancelled" if result == "cancelled" else "ignored", "" if result == "cancelled" else result,
                            organizer, start=start)
+        if not self._invited(event):
+            # Our mailbox is not among the event's guests. Either a genuine invitation to some
+            # other event was sent on to us (a replay), or we were taken off the guest list: plan
+            # nothing, and drop any plan this organizer's earlier invitation made (fail closed).
+            result = self._scheduler.cancel(event.uid, event.sequence, organizer, occurrence)
+            return Outcome("cancelled" if result == "cancelled" else "ignored",
+                           "uninvited" if result == "cancelled" else "not-invited", organizer, start=start)
         if event.all_day:
             return Outcome("ignored", "all-day", organizer, start=start)
         code = invite.meet_code(event)
