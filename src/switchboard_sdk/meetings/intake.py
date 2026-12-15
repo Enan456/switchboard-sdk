@@ -142,6 +142,21 @@ class InviteIntake:
         self._on_outcome = on_outcome  # hook: a courtesy reply to the organizer (no outbound mail yet)
         self._clock = clock
 
+    def _invited(self, event: Event) -> bool:
+        """Our mailbox, or a plus-address of it, is among the event's own guests (signed content)."""
+        key = address_key(self._mailbox)
+        if key is None:
+            return False
+        local, domain = key.rsplit("@", 1)
+        for attendee in event.attendees:
+            candidate = address_key(attendee)
+            if candidate is None:
+                continue
+            theirs, their_domain = candidate.rsplit("@", 1)
+            if their_domain == domain and (theirs == local or theirs.startswith(local + "+")):
+                return True
+        return False
+
     def agent_for(self, event: Event, recipients: tuple[str, ...]) -> str | None:
         """The directory name of the agent to send, or None when the one asked for cannot go."""
         asked = (named_in_description(event.description)
@@ -193,6 +208,10 @@ class InviteIntake:
             return Outcome("dropped", "not-permitted")  # verified, but a stranger: named nowhere
         start = event.start.timestamp()
         occurrence = event.recurrence_id.timestamp() if event.recurrence_id is not None else None
+        if not self._invited(event):
+            # A genuine, signed invitation to some other event, sent on to us (a replay): our
+            # mailbox is not among its guests, so nobody asked for an agent there.
+            return Outcome("ignored", "not-invited", organizer, start=event.start.timestamp())
         if invite.method == "CANCEL" or event.cancelled:
             result = self._scheduler.cancel(event.uid, event.sequence, organizer, occurrence)
             return Outcome("cancelled" if result == "cancelled" else "ignored", "" if result == "cancelled" else result,

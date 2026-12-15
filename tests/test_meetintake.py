@@ -274,10 +274,17 @@ def test_the_plus_tag_is_read_only_from_our_own_mailbox():
     assert plus_tag((MAILBOX, "meetings+@switchboard.example", "meetings+x@other.example", "other+x@switchboard.example"), MAILBOX) is None
 
 
-async def test_plus_addressing_picks_the_agent_from_attendees_or_recipients(kit):
+async def test_plus_addressing_picks_the_agent_from_the_events_guests(kit):
     plus = "meetings+quill@switchboard.example"
     assert (await kit.take(message(ics(attendees=(ALEX, plus)), to=plus))).agent == "quill"
-    assert (await kit.take(message(ics(uid="two", attendees=(ALEX,)), to=plus))).agent == "quill"
+
+
+async def test_an_invitation_whose_guests_do_not_include_our_mailbox_sends_nobody(kit):
+    # A genuine signed invitation to someone else's event, replayed to our mailbox.
+    plus = "meetings+quill@switchboard.example"
+    outcome = await kit.take(message(ics(uid="two", attendees=(ALEX,)), to=plus))
+    assert (outcome.result, outcome.reason) == ("ignored", "not-invited")
+    assert kit.planned() == []
 
 
 async def test_the_description_line_wins_over_plus_addressing_and_aliases_work(kit):
