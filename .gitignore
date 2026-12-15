@@ -17,3 +17,6 @@ build/
 *.egg-info/
 # runtime data (meeting transcripts and notes)
 switchboard-data/
+# launch-video output (generated)
+brag-output/
+.DS_Store

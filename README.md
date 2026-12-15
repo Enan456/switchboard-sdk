@@ -9,6 +9,10 @@ chat-completions backend, and the result is read out on the call, or brought bac
 
 The switchboard decides who the caller is and what they may reach. No model ever does.
 
+[![switchboard-sdk in 23 seconds](media/switchboard-sdk.jpg)](media/switchboard-sdk.mp4)
+
+*A 23-second tour (click to play). The call shown is illustrative. Music: Sascha Ende, ende.app (CC BY 4.0).*
+
 - Python 3.12+, FastAPI, httpx. No other runtime dependencies.
 - Proprietary; see `LICENSE`.
 

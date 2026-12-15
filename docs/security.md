@@ -115,4 +115,4 @@ calendar invitation never earns more than `KNOWN`.
 
 ## Reporting
 
-This is private software. Report problems to the repository owner directly.
+Report security problems privately to the repository owner (a GitHub security advisory), not in a public issue.
